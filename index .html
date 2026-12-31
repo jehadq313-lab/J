@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jolan_HR - نظام إدارة الموارد البشرية والساعات</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --primary: #0f766e; --primary-dark: #115e59; --bg: #f1f5f9;
+      --card: #ffffff; --text: #0f172a; --border: #cbd5e1;
+      --success: #16a34a; --danger: #dc2626; --warning: #d97706;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    .hidden { display: none !important; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 14px; }
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #042f2e 0%, #0f172a 100%); padding: 16px; }
+    .login-card { width: 100%; max-width: 420px; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.35); }
+    .login-head { background: var(--primary); color: #fff; padding: 24px 18px; text-align: center; cursor: pointer; user-select: none; }
+    .login-head h1 { margin: 0; font-size: 24px; }
+    .login-head p { margin: 6px 0 0; font-size: 13px; opacity: 0.9; }
+    .login-body { padding: 22px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #334155; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; margin-bottom: 12px; background: #fff; }
+    .btn { border: none; border-radius: 10px; padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-dark { background: #1e293b; color: #fff; }
+    .btn-light { background: #e2e8f0; color: #0f172a; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+    .topbar { background: var(--primary-dark); color: #fff; padding: 12px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .card { background: var(--card); border-radius: 14px; padding: 16px; box-shadow: 0 2px 10px rgba(15,23,42,0.06); margin-bottom: 14px; border: 1px solid #e2e8f0; }
+    .card-title { margin: 0 0 12px; font-size: 16px; color: var(--primary-dark); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .tab-btn { background: #e2e8f0; color: #1e293b; border: none; padding: 9px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; text-align: right; white-space: nowrap; }
+    th { background: #f8fafc; color: #334155; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.6); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 999; }
+    .modal-box { background: #fff; width: 100%; max-width: 620px; border-radius: 14px; padding: 18px; max-height: 90vh; overflow-y: auto; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; z-index: 1200; box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+    .alert-banner { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; padding: 10px 14px; border-radius: 10px; margin-bottom: 10px; font-size: 13px; }
+    .warning-banner { background: #fee2e2; border: 1px solid #ef4444; color: #7f1d1d; padding: 10px 14px; border-radius: 10px; margin-bottom: 10px; font-size: 13px; }
+    .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; text-align: center; }
+    .stat-box strong { display: block; font-size: 18px; color: var(--primary-dark); margin-top: 4px; }
+    .sync-pill { font-size: 11px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.18); color: #fff; display: inline-flex; align-items: center; gap: 5px; }
+  </style>
+</head>
+<body>
+
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="login-head" id="secretAdminTrigger">
+      <h1>Jolan_HR</h1>
+      <p id="hospitalSubLogin">بوابة كشف الساعات والطلبات الإدارية - مشفى نجيب التخصصي</p>
+    </div>
+    <div class="login-body">
+      <label>الرقم الوظيفي / رقم البصمة</label>
+      <input type="text" id="loginStaffId" placeholder="أدخل رقمك الوظيفي..." autocomplete="off" onkeydown="if(event.key==='Enter')handleStaffLogin()" />
+      <button class="btn btn-primary btn-block" id="btnLoginStaff" onclick="handleStaffLogin()">دخول إلى حسابي</button>
+      <div id="loginStatusMsg" style="margin-top:12px; font-size:12px; color:#64748b; text-align:center;"></div>
+    </div>
+  </div>
+</div>
+
+<div id="staffView" class="hidden">
+  <div class="topbar">
+    <div>
+      <h2 id="staffHeaderName" style="margin:0; font-size:18px;">مرحباً</h2>
+      <small id="staffHeaderMeta"></small>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <span class="sync-pill" id="staffSyncPill">☁️ متصل</span>
+      <button class="btn btn-light btn-sm" onclick="syncFromCloud(true)">🔄 تحديث</button>
+      <button class="btn btn-warning btn-sm" onclick="toggleOnboardingEdit()">✏️ بياناتي</button>
+      <button class="btn btn-danger btn-sm" onclick="logoutStaff()">خروج</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="staffWarningsContainer"></div>
+    <div id="staffAlertsContainer"></div>
+
+    <div id="staffOnboardingCard" class="card hidden" style="border:2px solid var(--primary);">
+      <h3 class="card-title">📋 استكمال بياناتك الشخصية والمهنية</h3>
+      <div class="grid-2">
+        <div><label>* الاسم الرباعي</label><input type="text" id="obFullName" /></div>
+        <div><label>* رقم الجوال</label><input type="tel" id="obPhone" /></div>
+        <div><label>* الهوية / الترخيص</label><input type="text" id="obLicense" /></div>
+        <div>
+          <label>* الفئة</label>
+          <select id="obCategory">
+            <option value="طبيب أخصائي">طبيب أخصائي</option>
+            <option value="طبيب مقيم">طبيب مقيم</option>
+            <option value="تمريض">تمريض</option>
+            <option value="فني / مخبر / أشعة">فني / مخبر / أشعة</option>
+            <option value="صيدلة">صيدلة</option>
+            <option value="إداري / استقبال / محاسبة">إداري / استقبال / محاسبة</option>
+            <option value="خدمات / أمن">خدمات / أمن</option>
+          </select>
+        </div>
+        <div><label>* القسم</label><input type="text" id="obDepartment" /></div>
+        <div><label>* الاختصاص الدقيق</label><input type="text" id="obSpecialty" list="specialtiesList" /><datalist id="specialtiesList"></datalist></div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="saveStaffOnboarding()">✅ حفظ البيانات</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchStaffTab('stHoursTab', this)">📊 كشف ساعاتي وراتبي</button>
+      <button class="tab-btn" onclick="switchStaffTab('stReqTab', this)">📝 إجازة / تبديل / شكوى / ملاحظة ساعات</button>
+      <button class="tab-btn" onclick="switchStaffTab('stMyReqsTab', this)">📂 سجل طلباتي وردود الإدارة</button>
+    </div>
+
+    <div id="stHoursTab" class="st-tab card">
+      <h3 class="card-title">📊 كشف الساعات التفصيلي</h3>
+      <div class="grid-3" id="staffStatsGrid" style="margin-bottom:14px;"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>التاريخ</th><th>الحركة</th><th>الوقت / الساعات</th><th>المصدر</th></tr></thead>
+          <tbody id="staffLogsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="stReqTab" class="st-tab card hidden">
+      <h3 class="card-title">📝 إرسال طلب أو ملاحظة للإدارة</h3>
+      <div class="grid-2">
+        <div>
+          <label>نوع الطلب / المراسلة</label>
+          <select id="reqCategory" onchange="updateReqFormHints()">
+            <option value="ملاحظة تعديل ساعات">🕒 ملاحظة / خطأ في كشف الساعات</option>
+            <option value="طلب إجازة">🌴 طلب إجازة</option>
+            <option value="طلب تبديل مناوبة">🔄 طلب تبديل مناوبة</option>
+            <option value="شكوى إدارية">⚠️ شكوى إدارية / مهنية</option>
+          </select>
+        </div>
+        <div>
+          <label id="reqDateLabel">التاريخ / الفترة المعنية</label>
+          <input type="text" id="reqDateRef" placeholder="مثال: 2026-12-31" />
+        </div>
+      </div>
+      <div>
+        <label id="reqExtraLabel">التفاصيل الإضافية (عدد الساعات / الزميل البديل / نوع الإجازة)</label>
+        <input type="text" id="reqExtraInfo" placeholder="مثال: نقص 4 ساعات / التبديل مع الزميل..." />
+      </div>
+      <label>نص الشرح</label>
+      <textarea id="reqText" rows="3" placeholder="اكتب التفاصيل بوضوح..."></textarea>
+      <button class="btn btn-primary btn-block" id="btnSubmitReq" onclick="submitStaffRequest()">📤 إرسال إلى الإدارة</button>
+    </div>
+
+    <div id="stMyReqsTab" class="st-tab card hidden">
+      <h3 class="card-title">📂 طلباتي وملاحظاتي المرسلة</h3>
+      <div id="staffMyRequestsList"></div>
+    </div>
+  </div>
+</div>
+
+<div id="hrView" class="hidden">
+  <div class="topbar">
+    <div>
+      <h2 style="margin:0; font-size:18px;">🛡️ لوحة الإدارة - Jolan_HR</h2>
+      <small id="hrSyncIndicator">مربوط مباشرة مع Google Drive السحابي</small>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <span class="sync-pill" id="hrSyncPill">☁️ جاهز</span>
+      <button class="btn btn-light btn-sm" onclick="syncFromCloud(true)">🔄 مزامنة الآن</button>
+      <button class="btn btn-danger btn-sm" onclick="exitAdminView()">خروج</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchHrTab('tabLogs', this)">🕒 الساعات والبصمات</button>
+      <button class="tab-btn" onclick="switchHrTab('tabRequests', this)">📩 الطلبات والشكاوي <span id="pendingReqsBadge" class="badge badge-red">0</span></button>
+      <button class="tab-btn" onclick="switchHrTab('tabWarnings', this)">🚨 الإنذارات والتعاميم</button>
+      <button class="tab-btn" onclick="switchHrTab('tabStaff', this)">👥 الكادر والاختصاصات</button>
+      <button class="tab-btn" onclick="switchHrTab('tabPayroll', this)">💰 الرواتب</button>
+      <button class="tab-btn" onclick="switchHrTab('tabSettings', this)">⚙️ الإعدادات والنسخ</button>
+    </div>
+
+    <div id="tabLogs" class="hr-tab card">
+      <div class="card-title">
+        <span>إدارة ملف الساعات والبصمات (محلل Excel الذكي لكافة الصيغ)</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <label class="btn btn-dark btn-sm" style="margin:0; cursor:pointer;">
+            📥 استيراد ملف البصمة / الساعات (Excel / CSV)
+            <input type="file" accept=".xlsx,.xls,.csv,.txt" class="hidden" onchange="smartImportLogs(event)" />
+          </label>
+          <button class="btn btn-success btn-sm" onclick="exportHoursExcel()">📊 تصدير الساعات (Excel)</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteAllLogs()">🗑️ مسح السجلات</button>
+        </div>
+      </div>
+      <div id="logsImportReport" class="hidden" style="background:#f0fdfa; border:1px solid #0f766e; padding:10px; border-radius:10px; margin-bottom:12px; font-size:12px;"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>الرقم</th><th>الاسم</th><th>الفئة / الاختصاص</th><th>الحركات</th><th>الساعات</th><th>تعديل يدوي</th><th>تفاصيل</th></tr></thead>
+          <tbody id="hrSummaryTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tabRequests" class="hr-tab hidden card">
+      <div class="card-title">
+        <span>📩 الطلبات والشكاوي وملاحظات تعديل الساعات</span>
+        <select id="filterReqType" style="width:auto; margin:0;" onchange="renderAdminRequests()">
+          <option value="ALL">جميع الأنواع</option>
+          <option value="ملاحظة تعديل ساعات">ملاحظات تعديل الساعات</option>
+          <option value="طلب إجازة">طلبات الإجازة</option>
+          <option value="طلب تبديل مناوبة">طلبات تبديل المناوبة</option>
+          <option value="شكوى إدارية">الشكاوي الإدارية</option>
+        </select>
+      </div>
+      <div id="adminRequestsList"></div>
+    </div>
+
+    <div id="tabWarnings" class="hr-tab hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">🚨 توجيه إنذار رسمي لموظف</h3>
+          <label>اختر الموظف</label>
+          <select id="warnStaffSelect"></select>
+          <label>درجة الإنذار</label>
+          <select id="warnLevel">
+            <option value="تنبيه أول">تنبيه أول</option>
+            <option value="إنذار خطي">إنذار خطي</option>
+            <option value="إنذار نهائي">إنذار نهائي</option>
+          </select>
+          <label>سبب الإنذار</label>
+          <textarea id="warnReason" rows="3"></textarea>
+          <button class="btn btn-danger btn-block" onclick="issueWarning()">🚨 إرسال الإنذار</button>
+          <div id="adminWarningsList" style="margin-top:12px; max-height:220px; overflow-y:auto;"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">📢 إرسال تعميم / تنبيه عام</h3>
+          <label>المستهدفون</label>
+          <select id="adminAlertTarget"><option value="ALL">الجميع</option></select>
+          <label>نص التعميم</label>
+          <textarea id="adminAlertText" rows="3"></textarea>
+          <button class="btn btn-primary btn-block" onclick="sendAdminAlert()">🚀 إرسال التعميم</button>
+          <div id="adminSentAlertsList" style="margin-top:12px; max-height:220px; overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tabStaff" class="hr-tab hidden card">
+      <div class="card-title">
+        <span>إدارة الكادر والفرز الذكي للاختصاصات من Excel</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="openAddStaffModal()">➕ إضافة موظف</button>
+          <label class="btn btn-dark btn-sm" style="margin:0; cursor:pointer;">
+            📥 استيراد كادر ذكي (Excel / CSV)
+            <input type="file" accept=".xlsx,.xls,.csv,.txt" class="hidden" onchange="smartImportStaff(event)" />
+          </label>
+          <button class="btn btn-success btn-sm" onclick="exportStaffExcel()">📊 تصدير الكادر (Excel)</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteAllStaff()">🗑️ حذف الكل</button>
+        </div>
+      </div>
+      <div id="staffImportReport" class="hidden" style="background:#f0fdfa; border:1px solid #0f766e; padding:10px; border-radius:10px; margin-bottom:12px; font-size:12px;"></div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <input type="text" id="staffSearchInput" placeholder="🔍 بحث بالاسم أو الرقم أو الاختصاص..." oninput="renderStaffTable()" style="margin:0;" />
+        <select id="staffCategoryFilter" onchange="renderStaffTable()" style="margin:0;">
+          <option value="ALL">جميع الفئات الوظيفية</option>
+          <option value="طبيب أخصائي">أطباء أخصائيون</option>
+          <option value="طبيب مقيم">أطباء مقيمون</option>
+          <option value="تمريض">تمريض وقبالة</option>
+          <option value="فني / مخبر / أشعة">فنيون (مخبر / أشعة / تخدير / عمليات)</option>
+          <option value="صيدلة">صيدلة</option>
+          <option value="إداري / استقبال / محاسبة">إداريون ومحاسبة واستقبال</option>
+          <option value="خدمات / أمن">خدمات وأمن</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>الرقم</th><th>الاسم</th><th>الفئة المصنفة</th><th>القسم</th><th>الاختصاص الدقيق</th><th>الجوال</th><th>قفل الجهاز</th><th>إجراءات</th></tr></thead>
+          <tbody id="hrStaffTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tabPayroll" class="hr-tab hidden card">
+      <div class="card-title">
+        <span>مسيّر الرواتب</span>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-warning btn-sm" onclick="openBulkRateModal()">⚙️ سعر ساعة لفئة</button>
+          <button class="btn btn-success btn-sm" onclick="exportPayrollExcel()">📊 تصدير الرواتب (Excel)</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>الرقم</th><th>الموظف</th><th>الاختصاص</th><th>النظام</th><th>السعر/الثابت</th><th>الساعات</th><th>مكافأة/خصم</th><th>الصافي</th><th>تعديل</th></tr></thead>
+          <tbody id="hrPayrollTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tabSettings" class="hr-tab hidden card">
+      <h3 class="card-title">⚙️ إعدادات المشفى والمزامنة السحابية</h3>
+      <div class="grid-2">
+        <div><label>اسم المشفى</label><input type="text" id="setHospitalName" /></div>
+        <div><label>كلمة مرور الإدارة</label><input type="text" id="setAdminPass" /></div>
+        <div style="grid-column: 1 / -1;">
+          <label>رابط Google Apps Script المدمج (يعمل تلقائياً بدون مفاتيح)</label>
+          <input type="text" id="setCloudUrl" />
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="saveHospitalSettings()">💾 حفظ الإعدادات</button>
+        <button class="btn btn-dark" onclick="exportBackupJson()">⬇️ تنزيل نسخة احتياطية JSON</button>
+        <label class="btn btn-light" style="margin:0; cursor:pointer;">⬆️ استعادة نسخة JSON <input type="file" accept=".json" class="hidden" onchange="importBackupJson(event)" /></label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box" id="modalContent"></div>
+</div>
+<div id="toastBox" class="toast hidden"></div>
+
+<script>
+const BUILTIN_CLOUD_URL = "https://script.google.com/macros/s/AKfycbwBVAZs2Afa0bYeE_o2z_hOSU6mRfz5o24HWSTIFqvDHW9R9OWHKnscTSn6bK4QkiG04A/exec";
+
+const DEFAULT_STATE = {
+  hospitalName: 'مشفى نجيب التخصصي',
+  adminPass: 'qq2026',
+  cloudSyncUrl: BUILTIN_CLOUD_URL,
+  specialties: ['طب الطوارئ', 'الجراحة العامة', 'التخدير والإنعاش', 'العناية المشددة', 'الكلية الصناعية', 'التمريض العام', 'فني مخبر', 'فني أشعة', 'صيدلة', 'محاسبة', 'استقبال'],
+  staff: [
+    { id: '1001', name: 'د. سامر العلي', category: 'طبيب أخصائي', department: 'الطوارئ', specialty: 'طب الطوارئ', phone: '', license: '', payType: 'hourly', hourlyRate: 25000, fixedSalary: 0, bonus: 0, manualHoursAdj: 0, onboarded: false, lockedDeviceId: '' }
+  ],
+  logs: [],
+  requests: [],
+  warnings: [],
+  alerts: []
+};
+
+let state = loadLocalState();
+let currentStaffId = null;
+let isSyncing = false;
+
+function loadLocalState() {
+  try {
+    const raw = localStorage.getItem('jolan_hr_gas_v4');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const merged = Object.assign({}, DEFAULT_STATE, parsed);
+      if (!merged.cloudSyncUrl) merged.cloudSyncUrl = BUILTIN_CLOUD_URL;
+      return merged;
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+
+function setSyncBadge(text) {
+  const p1 = document.getElementById('staffSyncPill');
+  const p2 = document.getElementById('hrSyncPill');
+  if (p1) p1.textContent = text;
+  if (p2) p2.textContent = text;
+}
+
+// إرسال ذكي يمنع تضارب بيانات الإدارة مع طلبات الكادر
+async function pushCloudAction(payload, notifySuccess = '') {
+  try { localStorage.setItem('jolan_hr_gas_v4', JSON.stringify(state)); } catch (e) {}
+  const url = (state.cloudSyncUrl || BUILTIN_CLOUD_URL).trim();
+  if (!url) return false;
+  setSyncBadge('⏳ جاري الرفع...');
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      setSyncBadge('☁️ متزامن');
+      if (notifySuccess) showToast(notifySuccess);
+      return true;
+    }
+  } catch (e) {
+    setSyncBadge('⚠️ وضع محلي');
+  }
+  return false;
+}
+
+async function saveAdminState(notifySuccess = '') {
+  return await pushCloudAction({
+    action: 'ADMIN_SAVE',
+    state: {
+      hospitalName: state.hospitalName,
+      adminPass: state.adminPass,
+      specialties: state.specialties,
+      staff: state.staff,
+      logs: state.logs,
+      requests: state.requests,
+      warnings: state.warnings,
+      alerts: state.alerts
+    }
+  }, notifySuccess);
+}
+
+async function syncFromCloud(notify = false) {
+  if (isSyncing) return;
+  const url = (state.cloudSyncUrl || BUILTIN_CLOUD_URL).trim();
+  if (!url) return;
+  isSyncing = true;
+  setSyncBadge('🔄 تحديث...');
+  try {
+    const sep = url.includes('?') ? '&' : '?';
+    const res = await fetch(url + sep + 't=' + Date.now());
+    if (!res.ok) {
+      setSyncBadge('⚠️ تعذر الاتصال');
+      if (notify) showToast('⚠️ تعذر الاتصال بالسحابة حالياً');
+      isSyncing = false;
+      return;
+    }
+    const payload = await res.json();
+    if (payload && Array.isArray(payload.staff)) {
+      const keepUrl = state.cloudSyncUrl || BUILTIN_CLOUD_URL;
+      state = Object.assign({}, DEFAULT_STATE, payload);
+      state.cloudSyncUrl = keepUrl;
+      localStorage.setItem('jolan_hr_gas_v4', JSON.stringify(state));
+      refreshScreens();
+      setSyncBadge('☁️ متزامن');
+      if (notify) showToast('✅ تم تحديث البيانات من السحابة');
+    } else {
+      // أول تشغيل على سحابة فارغة: نرفع البيانات الافتراضية
+      await saveAdminState();
+      setSyncBadge('☁️ متزامن');
+    }
+  } catch (e) {
+    setSyncBadge('⚠️ وضع محلي');
+    if (notify) showToast('⚠️ تحقق من اتصال الإنترنت');
+  }
+  isSyncing = false;
+}
+
+setInterval(() => syncFromCloud(false), 18000);
+
+function showToast(msg) {
+  const b = document.getElementById('toastBox');
+  b.textContent = msg; b.classList.remove('hidden');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => b.classList.add('hidden'), 3200);
+}
+function normalizeArabic(s) {
+  return String(s || '').trim()
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+}
+function getDeviceId() {
+  let id = localStorage.getItem('jolan_dev_id');
+  if (!id) { id = 'DEV-' + Math.random().toString(36).slice(2, 10).toUpperCase(); localStorage.setItem('jolan_dev_id', id); }
+  return id;
+}
+
+// ==================== محرك الفرز الذكي لملفات Excel ====================
+function classifyMedicalRole(rawText, nameText = '') {
+  const combined = normalizeArabic(rawText + ' ' + nameText);
+  if (/اخصائي|استشاري|جراح|طبيب|د\.|دكتور|قلبيه|نسائيه|اطفال|داخليه|عظميه|بوليه|اذنيه|عينيه/.test(combined)) {
+    if (/مقيم/.test(combined)) return { category: 'طبيب مقيم', department: 'الأقسام الطبية', isAdmin: false };
+    return { category: 'طبيب أخصائي', department: 'العيادات والعمليات', isAdmin: false };
+  }
+  if (/مقيم/.test(combined)) return { category: 'طبيب مقيم', department: 'الأقسام الطبية', isAdmin: false };
+  if (/تمريض|ممرض|ممرضه|قابله|قباله|عنايه|حواضن/.test(combined)) {
+    let dept = 'الأجنحة والاستشفاء';
+    if (/طوارئ|اسعاف/.test(combined)) dept = 'الطوارئ';
+    else if (/عنايه/.test(combined)) dept = 'العناية المشددة';
+    else if (/عمليات/.test(combined)) dept = 'العمليات';
+    else if (/كليه|غسيل/.test(combined)) dept = 'الكلية الصناعية';
+    return { category: 'تمريض', department: dept, isAdmin: false };
+  }
+  if (/مخبر|اشعه|تخدير|فني|تعقيم|تخطيط/.test(combined)) {
+    let dept = 'الخدمات التشخيصية';
+    if (/مخبر/.test(combined)) dept = 'المخبر';
+    else if (/اشعه/.test(combined)) dept = 'الأشعة';
+    else if (/تخدير|عمليات/.test(combined)) dept = 'العمليات';
+    return { category: 'فني / مخبر / أشعة', department: dept, isAdmin: false };
+  }
+  if (/صيدل/.test(combined)) return { category: 'صيدلة', department: 'الصيدلية', isAdmin: false };
+  if (/ادار|محاسب|استقبال|مدير|موارد|امين|مستودع|كاشير|حسابات|سكرتار/.test(combined)) {
+    return { category: 'إداري / استقبال / محاسبة', department: 'الإدارة والمحاسبة', isAdmin: true };
+  }
+  if (/امن|حارس|نظافه|مستخدم|سائق|خدمات|صيانه/.test(combined)) {
+    return { category: 'خدمات / أمن', department: 'الخدمات العامة', isAdmin: true };
+  }
+  return { category: 'تمريض', department: 'الأقسام العامة', isAdmin: false };
+}
+
+function detectColumns(headers) {
+  const map = { id: -1, name: -1, spec: -1, dept: -1, cat: -1, phone: -1, rate: -1, date: -1, time: -1, datetime: -1, status: -1, hours: -1 };
+  headers.forEach((h, idx) => {
+    const n = normalizeArabic(h);
+    if (map.id === -1 && /^(الرقم|رقم|معرف|كود|id|emp|ac-no|user id|badge)/.test(n)) map.id = idx;
+    else if (map.name === -1 && /(الاسم|اسم|الموظف|الكادر|name)/.test(n)) map.name = idx;
+    else if (map.spec === -1 && /(الاختصاص|التخصص|المسمي|الوظيفه|specialty|title|position)/.test(n)) map.spec = idx;
+    else if (map.dept === -1 && /(القسم|الشعبه|الاداره|department|dept)/.test(n)) map.dept = idx;
+    else if (map.cat === -1 && /(الفئه|التصنيف|category|group)/.test(n)) map.cat = idx;
+    else if (map.phone === -1 && /(الجوال|الهاتف|الموبايل|phone|mobile)/.test(n)) map.phone = idx;
+    else if (map.rate === -1 && /(الراتب|السعر|الاجر|salary|rate)/.test(n)) map.rate = idx;
+    else if (map.datetime === -1 && /(التاريخ والوقت|الوقت والتاريخ|datetime|timestamp)/.test(n)) map.datetime = idx;
+    else if (map.date === -1 && /(التاريخ|اليوم|date)/.test(n)) map.date = idx;
+    else if (map.time === -1 && /(الوقت|الساعه|time)/.test(n)) map.time = idx;
+    else if (map.status === -1 && /(الحاله|الحركه|النوع|البصمه|status|state|type|in\/out)/.test(n)) map.status = idx;
+    else if (map.hours === -1 && /(الساعات|اجمالي|المدة|hours|total)/.test(n)) map.hours = idx;
+  });
+  return map;
+}
+
+function parseExcelDateCell(val) {
+  if (typeof val === 'number' && val > 20000 && val < 60000) {
+    const utcDays = Math.floor(val - 25569);
+    const d = new Date(utcDays * 86400 * 1000);
+    const frac = val - Math.floor(val);
+    const totalSec = Math.round(frac * 86400);
+    const hh = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+    return { date: d.toISOString().slice(0, 10), time: frac > 0 ? `${hh}:${mm}` : '' };
+  }
+  const s = String(val || '').trim();
+  const dtMatch = s.match(/(\d{4}[-\/]\d{1,2}[-\/]\d{1,2}|\d{1,2}[-\/]\d{1,2}[-\/]\d{4})\s+(\d{1,2}:\d{2})/);
+  if (dtMatch) return { date: normalizeDateStr(dtMatch[1]), time: dtMatch[2].padStart(5, '0') };
+  const dMatch = s.match(/(\d{4}[-\/]\d{1,2}[-\/]\d{1,2}|\d{1,2}[-\/]\d{1,2}[-\/]\d{4})/);
+  if (dMatch) return { date: normalizeDateStr(dMatch[1]), time: '' };
+  return { date: '', time: '' };
+}
+
+function normalizeDateStr(d) {
+  const parts = d.replace(/\//g, '-').split('-');
+  if (parts[0].length === 4) return `${parts[0]}-${parts[1].padStart(2,'0')}-${parts[2].padStart(2,'0')}`;
+  return `${parts[2]}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`;
+}
+
+function parseExcelTimeCell(val) {
+  if (typeof val === 'number' && val >= 0 && val < 1) {
+    const totalSec = Math.round(val * 86400);
+    const hh = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+    return `${hh}:${mm}`;
+  }
+  const m = String(val || '').match(/(\d{1,2}):(\d{2})/);
+  return m ? `${m[1].padStart(2,'0')}:${m[2]}` : '';
+}
+
+async function readAllSheetsRows(file) {
+  if (typeof XLSX !== 'undefined' && /\.xlsx?$/i.test(file.name)) {
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    let all = [];
+    wb.SheetNames.forEach(name => {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '' });
+      if (rows.length) all.push({ sheetName: name, rows });
+    });
+    return all;
+  }
+  const text = await file.text();
+  const lines = text.replace(//g,'').split('
+').filter(Boolean);
+  const sep = lines[0]?.includes('	') ? '	' : (lines[0]?.includes(';') ? ';' : ',');
+  return [{ sheetName: 'CSV', rows: lines.map(l => l.split(sep).map(c => c.replace(/^"|"$/g,'').trim())) }];
+}
+
+async function smartImportStaff(ev) {
+  const file = ev.target.files[0]; if (!file) return;
+  const sheets = await readAllSheetsRows(file);
+  let added = 0, updated = 0, catCounts = {};
+
+  for (const sh of sheets) {
+    const rows = sh.rows.filter(r => r.some(c => String(c).trim() !== ''));
+    if (!rows.length) continue;
+    const cols = detectColumns(rows[0]);
+    const hasHeader = cols.id !== -1 || cols.name !== -1;
+    const startIdx = hasHeader ? 1 : 0;
+    const idCol = cols.id !== -1 ? cols.id : 0;
+    const nameCol = cols.name !== -1 ? cols.name : 1;
+    const specCol = cols.spec !== -1 ? cols.spec : 2;
+    const deptCol = cols.dept !== -1 ? cols.dept : 3;
+    const phoneCol = cols.phone !== -1 ? cols.phone : 4;
+
+    for (let i = startIdx; i < rows.length; i++) {
+      const r = rows[i];
+      const id = String(r[idCol] ?? '').trim();
+      const name = String(r[nameCol] ?? '').trim();
+      if (!id || !name || normalizeArabic(id).includes('رقم')) continue;
+
+      const rawSpec = String(r[specCol] ?? '').trim();
+      const rawDept = String(r[deptCol] ?? '').trim();
+      const rawCat = cols.cat !== -1 ? String(r[cols.cat] ?? '').trim() : '';
+      const phone = String(r[phoneCol] ?? '').trim();
+      const rateVal = cols.rate !== -1 ? parseFloat(r[cols.rate]) : NaN;
+
+      const classified = classifyMedicalRole(`${rawCat} ${rawSpec} ${rawDept} ${sh.sheetName}`, name);
+      const finalCat = rawCat || classified.category;
+      const finalDept = rawDept || classified.department;
+      const finalSpec = rawSpec || finalCat;
+
+      catCounts[finalCat] = (catCounts[finalCat] || 0) + 1;
+      if (!state.specialties.includes(finalSpec)) state.specialties.push(finalSpec);
+
+      const existing = state.staff.find(s => String(s.id) === id);
+      if (existing) {
+        existing.name = name; existing.category = finalCat; existing.department = finalDept; existing.specialty = finalSpec;
+        if (phone) existing.phone = phone;
+        updated++;
+      } else {
+        state.staff.push({
+          id, name, category: finalCat, department: finalDept, specialty: finalSpec, phone, license: '',
+          payType: classified.isAdmin ? 'fixed' : 'hourly',
+          hourlyRate: classified.isAdmin ? 0 : (!isNaN(rateVal) ? rateVal : 15000),
+          fixedSalary: classified.isAdmin ? (!isNaN(rateVal) ? rateVal : 500000) : 0,
+          bonus: 0, manualHoursAdj: 0, onboarded: false, lockedDeviceId: ''
+        });
+        added++;
+      }
+    }
+  }
+
+  ev.target.value = '';
+  await saveAdminState(`✅ تم رفع وفرز ${added + updated} موظف إلى السحابة`);
+  renderHrAll();
+  const summary = Object.entries(catCounts).map(([k, v]) => `${k}: ${v}`).join(' | ');
+  staffImportReport.innerHTML = `<strong>✅ اكتمل الفرز الذكي للكادر:</strong> أُضيف ${added} موظف، وحُدّث ${updated}.<br><strong>التوزيع:</strong> ${summary}`;
+  staffImportReport.classList.remove('hidden');
+}
+
+async function smartImportLogs(ev) {
+  const file = ev.target.files[0]; if (!file) return;
+  const sheets = await readAllSheetsRows(file);
+  let imported = 0, autoCreatedStaff = 0, skipped = 0;
+
+  for (const sh of sheets) {
+    const rows = sh.rows.filter(r => r.some(c => String(c).trim() !== ''));
+    if (!rows.length) continue;
+    const cols = detectColumns(rows[0]);
+    const hasHeader = cols.id !== -1 || cols.date !== -1 || cols.datetime !== -1 || cols.hours !== -1;
+    const startIdx = hasHeader ? 1 : 0;
+    const idCol = cols.id !== -1 ? cols.id : 0;
+    const pendingPunches = [];
+
+    for (let i = startIdx; i < rows.length; i++) {
+      const r = rows[i];
+      const staffId = String(r[idCol] ?? '').trim();
+      if (!staffId || normalizeArabic(staffId).includes('رقم')) continue;
+
+      let emp = state.staff.find(s => String(s.id) === staffId);
+      if (!emp) {
+        const autoName = cols.name !== -1 && r[cols.name] ? String(r[cols.name]).trim() : `موظف #${staffId}`;
+        emp = { id: staffId, name: autoName, category: 'تمريض', department: 'عام', specialty: 'عام', phone: '', license: '', payType: 'hourly', hourlyRate: 15000, fixedSalary: 0, bonus: 0, manualHoursAdj: 0, onboarded: false, lockedDeviceId: '' };
+        state.staff.push(emp);
+        autoCreatedStaff++;
+      }
+
+      if (cols.hours !== -1 && r[cols.hours] !== '' && !isNaN(parseFloat(r[cols.hours]))) {
+        const hrs = parseFloat(r[cols.hours]);
+        state.logs.push({ id: 'L' + Date.now() + Math.random(), staffId: emp.id, staffName: emp.name, type: 'HOURS', date: new Date().toISOString().slice(0,10), time: hrs + ' ساعة', hours: hrs, ts: Date.now(), method: 'استيراد ساعات Excel' });
+        imported++;
+        continue;
+      }
+
+      let dateStr = '', timeStr = '';
+      if (cols.datetime !== -1) {
+        const parsed = parseExcelDateCell(r[cols.datetime]);
+        dateStr = parsed.date; timeStr = parsed.time;
+      }
+      if (!dateStr) {
+        const dCol = cols.date !== -1 ? cols.date : 1;
+        const tCol = cols.time !== -1 ? cols.time : 2;
+        const pDate = parseExcelDateCell(r[dCol]);
+        dateStr = pDate.date;
+        timeStr = pDate.time || parseExcelTimeCell(r[tCol]);
+      }
+
+      if (!dateStr || !timeStr) { skipped++; continue; }
+      const ts = new Date(`${dateStr}T${timeStr}:00`).getTime() || Date.now();
+      const statusRaw = cols.status !== -1 ? normalizeArabic(r[cols.status]) : (r[3] ? normalizeArabic(r[3]) : '');
+      let explicitType = '';
+      if (/خروج|انصراف|out|c\/out|1/.test(statusRaw)) explicitType = 'OUT';
+      else if (/دخول|حضور|in|c\/in|0/.test(statusRaw)) explicitType = 'IN';
+
+      pendingPunches.push({ staffId: emp.id, staffName: emp.name, date: dateStr, time: timeStr, ts, explicitType });
+    }
+
+    pendingPunches.sort((a, b) => a.ts - b.ts);
+    const lastTypeByEmp = {};
+    for (const p of pendingPunches) {
+      let finalType = p.explicitType;
+      if (!finalType) finalType = lastTypeByEmp[p.staffId] === 'IN' ? 'OUT' : 'IN';
+      const dup = state.logs.some(l => String(l.staffId) === String(p.staffId) && l.date === p.date && l.time === p.time);
+      if (!dup) {
+        state.logs.push({ id: 'L' + Date.now() + Math.random(), staffId: p.staffId, staffName: p.staffName, type: finalType, date: p.date, time: p.time, ts: p.ts, method: 'فرز بصمة ذكي' });
+        lastTypeByEmp[p.staffId] = finalType;
+        imported++;
+      }
+    }
+  }
+
+  ev.target.value = '';
+  await saveAdminState(`✅ تم رفع ${imported} حركة بصمة إلى السحابة`);
+  renderHrAll();
+  logsImportReport.innerHTML = `<strong>✅ اكتمل تحليل ملف البصمات:</strong> تم استيراد <strong>${imported}</strong> حركة بنجاح${autoCreatedStaff ? `، وإنشاء <strong>${autoCreatedStaff}</strong> بطاقة موظف تلقائياً` : ''}${skipped ? ` (تجاهل ${skipped} صف غير مكتمل)` : ''}.`;
+  logsImportReport.classList.remove('hidden');
+}
+
+// ==================== الدخول والواجهات ====================
+let clicks = 0, clickTimer = null;
+document.getElementById('secretAdminTrigger').addEventListener('click', () => {
+  clicks++; clearTimeout(clickTimer); clickTimer = setTimeout(() => clicks = 0, 2000);
+  if (clicks >= 5) { clicks = 0; openAdminLoginModal(); }
+});
+
+function openAdminLoginModal() {
+  openModal(`<h3>🛡️ دخول الإدارة</h3><label>كلمة المرور</label><input type="password" id="admPass" onkeydown="if(event.key==='Enter')checkAdmin()" /><button class="btn btn-primary" onclick="checkAdmin()">دخول</button>`);
+  setTimeout(() => document.getElementById('admPass')?.focus(), 100);
+}
+async function checkAdmin() {
+  const v = document.getElementById('admPass').value;
+  if (v === state.adminPass || v === 'qq2026') {
+    closeModal(); loginView.classList.add('hidden'); staffView.classList.add('hidden'); hrView.classList.remove('hidden');
+    renderHrAll();
+    await syncFromCloud(false);
+  } else showToast('❌ كلمة المرور غير صحيحة');
+}
+function exitAdminView() { hrView.classList.add('hidden'); loginView.classList.remove('hidden'); }
+
+async function handleStaffLogin() {
+  const btn = document.getElementById('btnLoginStaff');
+  btn.disabled = true;
+  loginStatusMsg.textContent = '⏳ جاري التحقق وجلب البيانات...';
+  await syncFromCloud(false);
+  btn.disabled = false;
+
+  const id = loginStaffId.value.trim();
+  const emp = state.staff.find(s => String(s.id).trim() === id);
+  if (!emp) { loginStatusMsg.innerHTML = '<span style="color:#dc2626;font-weight:700;">❌ الرقم الوظيفي غير مسجل</span>'; return; }
+
+  const dev = getDeviceId();
+  const other = state.staff.find(s => s.lockedDeviceId === dev && String(s.id) !== String(emp.id));
+  if (other) { loginStatusMsg.innerHTML = `<span style="color:#dc2626;font-weight:700;">⛔ هذا الهاتف مرتبط بالموظف ${other.name}</span>`; return; }
+  if (emp.lockedDeviceId && emp.lockedDeviceId !== dev) { loginStatusMsg.innerHTML = '<span style="color:#dc2626;font-weight:700;">⛔ حسابك مقفل على هاتف آخر، راجع الإدارة</span>'; return; }
+
+  currentStaffId = emp.id; loginStatusMsg.textContent = '';
+  loginView.classList.add('hidden'); staffView.classList.remove('hidden');
+  renderStaffPortal();
+}
+function logoutStaff() { currentStaffId = null; staffView.classList.add('hidden'); loginView.classList.remove('hidden'); }
+
+function switchStaffTab(tabId, btn) {
+  document.querySelectorAll('.st-tab').forEach(e => e.classList.add('hidden'));
+  document.getElementById(tabId).classList.remove('hidden');
+  btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderStaffPortal();
+}
+
+function renderStaffPortal() {
+  const emp = state.staff.find(s => String(s.id) === String(currentStaffId));
+  if (!emp) return logoutStaff();
+  staffHeaderName.textContent = emp.name;
+  staffHeaderMeta.textContent = `الرقم: ${emp.id} | ${emp.category || ''} - ${emp.specialty || ''}`;
+  specialtiesList.innerHTML = state.specialties.map(sp => `<option value="${sp}">`).join('');
+
+  if (!emp.onboarded) { staffOnboardingCard.classList.remove('hidden'); fillOb(emp); }
+  else { staffOnboardingCard.classList.add('hidden'); }
+
+  const myWarnings = state.warnings.filter(w => String(w.staffId) === String(emp.id));
+  staffWarningsContainer.innerHTML = myWarnings.map(w => `<div class="warning-banner"><strong>🚨 ${w.level}:</strong> ${w.reason} <small>(${w.date})</small></div>`).join('');
+
+  const alerts = state.alerts.filter(a => a.target === 'ALL' || normalizeArabic(a.target) === normalizeArabic(emp.specialty));
+  staffAlertsContainer.innerHTML = alerts.map(a => `<div class="alert-banner"><strong>📢 تعميم الإدارة:</strong> ${a.text} <small>(${a.time})</small></div>`).join('');
+
+  const logs = state.logs.filter(l => String(l.staffId) === String(emp.id)).sort((a,b) => b.ts - a.ts);
+  const rawHrs = calcRawLogsHours(emp.id);
+  const adjHrs = Number(emp.manualHoursAdj || 0);
+  const totalHrs = Math.max(0, rawHrs + adjHrs);
+  const sal = emp.payType === 'fixed'
+    ? Number(emp.fixedSalary || 0) + Number(emp.bonus || 0)
+    : Math.round(totalHrs * Number(emp.hourlyRate || 0)) + Number(emp.bonus || 0);
+
+  staffStatsGrid.innerHTML = `
+    <div class="stat-box"><span>ساعات ملف البصمة</span><strong>${rawHrs.toFixed(2)} ساعة</strong></div>
+    <div class="stat-box"><span>تعديل الإدارة (+/-)</span><strong>${adjHrs >= 0 ? '+' + adjHrs : adjHrs} ساعة</strong></div>
+    <div class="stat-box"><span>الإجمالي المعتمد / المستحق</span><strong>${totalHrs.toFixed(2)} س | ${sal.toLocaleString()}</strong></div>
+  `;
+
+  staffLogsTbody.innerHTML = logs.map(l => `
+    <tr>
+      <td>${l.date}</td>
+      <td><span class="badge ${l.type === 'IN' ? 'badge-green' : (l.type === 'OUT' ? 'badge-red' : 'badge-blue')}">${l.type === 'IN' ? 'دخول' : (l.type === 'OUT' ? 'خروج' : 'ساعات مجمعة')}</span></td>
+      <td>${l.time}</td>
+      <td>${l.method || 'ملف الإدارة'}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="4" style="text-align:center;color:#64748b;">لم ترفع الإدارة كشف ساعاتك بعد</td></tr>';
+
+  const myReqs = state.requests.filter(r => String(r.staffId) === String(emp.id));
+  staffMyRequestsList.innerHTML = myReqs.map(r => `
+    <div style="border:1px solid #e2e8f0; border-radius:10px; padding:10px; margin-bottom:8px;">
+      <div style="display:flex; justify-content:space-between;">
+        <strong>${r.category}</strong>
+        <span class="badge ${r.status === 'مقبول' ? 'badge-green' : (r.status === 'مرفوض' ? 'badge-red' : 'badge-amber')}">${r.status}</span>
+      </div>
+      <div style="font-size:12px; color:#475569; margin:4px 0;">التاريخ: ${r.dateRef || '-'} | ${r.extraInfo || ''}</div>
+      <p style="margin:4px 0; font-size:13px;">${r.text}</p>
+      ${r.adminReply ? `<div style="background:#f0fdfa; padding:6px 8px; border-radius:6px; font-size:12px; color:#0f766e;"><strong>رد الإدارة:</strong> ${r.adminReply}</div>` : ''}
+    </div>
+  `).join('') || '<p style="color:#64748b; font-size:13px;">لا توجد طلبات مرسلة بعد</p>';
+}
+
+function fillOb(emp) {
+  obFullName.value = emp.name||''; obPhone.value = emp.phone||''; obLicense.value = emp.license||'';
+  obCategory.value = emp.category||'تمريض'; obDepartment.value = emp.department||''; obSpecialty.value = emp.specialty||'';
+}
+function toggleOnboardingEdit() { const emp = state.staff.find(s => String(s.id) === String(currentStaffId)); staffOnboardingCard.classList.toggle('hidden'); if (!staffOnboardingCard.classList.contains('hidden')) fillOb(emp); }
+async function saveStaffOnboarding() {
+  const emp = state.staff.find(s => String(s.id) === String(currentStaffId));
+  if (!obFullName.value.trim() || !obSpecialty.value.trim()) return showToast('⚠️ أكمل الاسم والاختصاص');
+  emp.name = obFullName.value.trim(); emp.phone = obPhone.value.trim(); emp.license = obLicense.value.trim();
+  emp.category = obCategory.value; emp.department = obDepartment.value.trim(); emp.specialty = obSpecialty.value.trim();
+  emp.onboarded = true; emp.lockedDeviceId = getDeviceId();
+  if (!state.specialties.includes(emp.specialty)) state.specialties.push(emp.specialty);
+  await pushCloudAction({ action: 'UPDATE_PROFILE', staff: emp }, '✅ تم حفظ بياناتك ومزامنتها');
+  renderStaffPortal();
+}
+
+function updateReqFormHints() {
+  const c = reqCategory.value;
+  if (c === 'طلب إجازة') { reqDateLabel.textContent = 'تاريخ الإجازة'; reqExtraLabel.textContent = 'نوع الإجازة وعدد الأيام'; }
+  else if (c === 'طلب تبديل مناوبة') { reqDateLabel.textContent = 'تاريخ المناوبة'; reqExtraLabel.textContent = 'اسم الزميل البديل وتوقيت المناوبة'; }
+  else if (c === 'ملاحظة تعديل ساعات') { reqDateLabel.textContent = 'اليوم / المناوبة التي فيها خطأ'; reqExtraLabel.textContent = 'عدد الساعات الفعلية أو الفرق المطلوب'; }
+  else { reqDateLabel.textContent = 'تاريخ الواقعة'; reqExtraLabel.textContent = 'القسم / الجهة المعنية'; }
+}
+
+async function submitStaffRequest() {
+  const emp = state.staff.find(s => String(s.id) === String(currentStaffId));
+  const text = reqText.value.trim();
+  if (!text) return showToast('⚠️ يرجى كتابة تفاصيل الطلب');
+  const btn = document.getElementById('btnSubmitReq');
+  btn.disabled = true;
+
+  const newReq = {
+    id: 'REQ-' + Date.now(), staffId: emp.id, staffName: emp.name, specialty: emp.specialty,
+    category: reqCategory.value, dateRef: reqDateRef.value.trim(), extraInfo: reqExtraInfo.value.trim(),
+    text, status: 'قيد المراجعة', adminReply: '', sentAt: new Date().toLocaleString('ar-SY')
+  };
+  state.requests.unshift(newReq);
+  reqDateRef.value = ''; reqExtraInfo.value = ''; reqText.value = '';
+
+  await pushCloudAction({ action: 'ADD_REQUEST', request: newReq }, '✅ تم إرسال طلبك إلى الإدارة فوراً');
+  btn.disabled = false;
+  renderStaffPortal();
+}
+
+function calcRawLogsHours(staffId) {
+  const logs = state.logs.filter(l => String(l.staffId) === String(staffId)).sort((a,b) => a.ts - b.ts);
+  let totalHrs = 0, openIn = null;
+  for (const l of logs) {
+    if (l.type === 'HOURS') totalHrs += Number(l.hours || 0);
+    else if (l.type === 'IN') { if (!openIn) openIn = l.ts; }
+    else if (l.type === 'OUT' && openIn && l.ts > openIn) {
+      const diffHrs = (l.ts - openIn) / 3600e3;
+      if (diffHrs <= 72) totalHrs += diffHrs;
+      openIn = null;
+    }
+  }
+  return totalHrs;
+}
+function calcEmployeeHours(staffId) {
+  const emp = state.staff.find(s => String(s.id) === String(staffId));
+  return Math.max(0, calcRawLogsHours(staffId) + Number(emp?.manualHoursAdj || 0));
+}
+
+function switchHrTab(id, btn) {
+  document.querySelectorAll('.hr-tab').forEach(e => e.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active'); renderHrAll();
+}
+function renderHrAll() {
+  renderLogsSummary(); renderAdminRequests(); renderWarningsAndAlerts(); renderStaffTable(); renderPayrollTable(); loadSettingsForm();
+}
+
+function renderLogsSummary() {
+  hrSummaryTbody.innerHTML = state.staff.map(s => {
+    const logs = state.logs.filter(l => String(l.staffId) === String(s.id));
+    const adj = Number(s.manualHoursAdj || 0);
+    return `
+      <tr>
+        <td>${s.id}</td>
+        <td><strong>${s.name}</strong></td>
+        <td>${s.category || ''} - ${s.specialty || ''}</td>
+        <td>${logs.length}</td>
+        <td><strong>${calcEmployeeHours(s.id).toFixed(2)} س</strong> ${adj ? `<small style="color:#0f766e;">(${adj>0?'+'+adj:adj})</small>` : ''}</td>
+        <td><button class="btn btn-warning btn-sm" onclick="openAdjustHoursModal('${s.id}')">± تعديل ساعات</button></td>
+        <td><button class="btn btn-primary btn-sm" onclick="openEmpLogs('${s.id}')">📅 التفاصيل</button></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function openAdjustHoursModal(id) {
+  const s = state.staff.find(x => String(x.id) === String(id));
+  openModal(`<h3>± تعديل ساعات: ${s.name}</h3><p style="font-size:12px;">ساعات الملف: ${calcRawLogsHours(id).toFixed(2)} س</p><label>إضافة (+) أو خصم (-) ساعات</label><input type="number" step="0.5" id="adjHrsVal" value="${s.manualHoursAdj || 0}" /><button class="btn btn-primary" onclick="saveAdjustHours('${s.id}')">حفظ</button>`);
+}
+async function saveAdjustHours(id) {
+  const s = state.staff.find(x => String(x.id) === String(id));
+  s.manualHoursAdj = parseFloat(adjHrsVal.value) || 0;
+  closeModal(); renderHrAll();
+  await saveAdminState('✅ تم تعديل الساعات');
+}
+
+function openEmpLogs(id) {
+  const emp = state.staff.find(s => String(s.id) === String(id));
+  const logs = state.logs.filter(l => String(l.staffId) === String(id)).sort((a,b) => b.ts - a.ts);
+  openModal(`
+    <h3>📅 حركات: ${emp.name}</h3>
+    <div class="grid-3">
+      <select id="alT"><option value="IN">دخول</option><option value="OUT">خروج</option></select>
+      <input type="date" id="alD" value="${new Date().toISOString().slice(0,10)}" />
+      <input type="time" id="alTime" value="08:00" />
+    </div>
+    <button class="btn btn-success btn-sm" onclick="addManualLog('${id}')">إضافة حركة</button>
+    <table style="margin-top:8px;"><thead><tr><th>التاريخ</th><th>النوع</th><th>الوقت/الساعات</th><th>حذف</th></tr></thead>
+    <tbody>${logs.map(l => `<tr><td>${l.date}</td><td>${l.type}</td><td>${l.time}</td><td><button class="btn btn-danger btn-sm" onclick="delLog('${l.id}','${id}')">🗑️</button></td></tr>`).join('')}</tbody></table>
+  `);
+}
+async function addManualLog(id) {
+  const emp = state.staff.find(s => String(s.id) === String(id));
+  const ts = new Date(`${alD.value}T${alTime.value}:00`).getTime();
+  state.logs.push({ id:'L'+Date.now(), staffId:emp.id, staffName:emp.name, type:alT.value, date:alD.value, time:alTime.value, ts, method:'يدوي' });
+  openEmpLogs(id); renderLogsSummary(); renderPayrollTable();
+  await saveAdminState();
+}
+async function delLog(lid, id) { state.logs = state.logs.filter(l => l.id !== lid); openEmpLogs(id); renderLogsSummary(); renderPayrollTable(); await saveAdminState(); }
+async function deleteAllLogs() { if (!confirm('حذف جميع الساعات؟')) return; state.logs = []; state.staff.forEach(s => s.manualHoursAdj = 0); renderHrAll(); await saveAdminState('🗑️ تم مسح السجلات'); }
+
+function renderAdminRequests() {
+  pendingReqsBadge.textContent = state.requests.filter(r => r.status === 'قيد المراجعة').length;
+  const f = filterReqType.value;
+  const list = state.requests.filter(r => f === 'ALL' || r.category === f);
+  adminRequestsList.innerHTML = list.map(r => `
+    <div style="border:1px solid #cbd5e1; border-radius:10px; padding:12px; margin-bottom:10px; background:#f8fafc;">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+        <strong>👤 ${r.staffName} (${r.staffId}) - ${r.specialty || ''}</strong>
+        <div><span class="badge badge-blue">${r.category}</span> <span class="badge ${r.status === 'مقبول' ? 'badge-green' : (r.status === 'مرفوض' ? 'badge-red' : 'badge-amber')}">${r.status}</span></div>
+      </div>
+      <div style="font-size:12px; color:#0f766e; margin-top:4px;">📅 ${r.dateRef || '-'} | ${r.extraInfo || ''}</div>
+      <p style="margin:6px 0; font-size:13px;">${r.text}</p>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <input type="text" id="reply_${r.id}" value="${r.adminReply || ''}" placeholder="رد الإدارة..." style="margin:0; flex:1; min-width:180px;" />
+        <button class="btn btn-success btn-sm" onclick="decideRequest('${r.id}', 'مقبول')">✅ قبول</button>
+        <button class="btn btn-danger btn-sm" onclick="decideRequest('${r.id}', 'مرفوض')">❌ رفض</button>
+      </div>
+    </div>
+  `).join('') || '<p style="color:#64748b; font-size:13px;">لا توجد طلبات</p>';
+}
+async function decideRequest(reqId, status) {
+  const r = state.requests.find(x => x.id === reqId); if (!r) return;
+  r.status = status; r.adminReply = document.getElementById('reply_' + reqId)?.value.trim() || '';
+  renderAdminRequests();
+  await saveAdminState('✅ تم حفظ الرد وإرساله للموظف');
+}
+
+function renderWarningsAndAlerts() {
+  warnStaffSelect.innerHTML = state.staff.map(s => `<option value="${s.id}">${s.id} - ${s.name} (${s.specialty||''})</option>`).join('');
+  adminWarningsList.innerHTML = state.warnings.map(w => `<div style="padding:8px; border-bottom:1px solid #e2e8f0; font-size:12px; display:flex; justify-content:space-between;"><div><strong>🚨 ${w.staffName} (${w.level}):</strong> ${w.reason}</div><button class="btn btn-danger btn-sm" onclick="deleteWarning('${w.id}')">🗑️</button></div>`).join('');
+  const specs = [...new Set([...state.specialties, ...state.staff.map(s=>s.specialty).filter(Boolean)])];
+  adminAlertTarget.innerHTML = '<option value="ALL">الجميع</option>' + specs.map(sp => `<option value="${sp}">اختصاص: ${sp}</option>`).join('');
+  adminSentAlertsList.innerHTML = state.alerts.map(a => `<div style="padding:6px; border-bottom:1px solid #e2e8f0; font-size:12px;"><strong>${a.target}:</strong> ${a.text}</div>`).join('');
+}
+async function issueWarning() {
+  const emp = state.staff.find(s => String(s.id) === String(warnStaffSelect.value));
+  const reason = warnReason.value.trim(); if (!emp || !reason) return showToast('⚠️ اكتب السبب');
+  state.warnings.unshift({ id: 'W-' + Date.now(), staffId: emp.id, staffName: emp.name, level: warnLevel.value, reason, date: new Date().toLocaleDateString('ar-SY') });
+  warnReason.value = ''; renderWarningsAndAlerts();
+  await saveAdminState('🚨 تم إرسال الإنذار');
+}
+async function deleteWarning(id) { state.warnings = state.warnings.filter(w => w.id !== id); renderWarningsAndAlerts(); await saveAdminState(); }
+async function sendAdminAlert() {
+  if (!adminAlertText.value.trim()) return;
+  state.alerts.unshift({ id:'A'+Date.now(), target:adminAlertTarget.value, text:adminAlertText.value.trim(), time:new Date().toLocaleString('ar-SY') });
+  adminAlertText.value = ''; renderWarningsAndAlerts();
+  await saveAdminState('🚀 تم إرسال التعميم');
+}
+
+function renderStaffTable() {
+  const q = normalizeArabic(staffSearchInput.value);
+  const catF = staffCategoryFilter.value;
+  const rows = state.staff.filter(s =>
+    (catF === 'ALL' || s.category === catF) &&
+    (!q || normalizeArabic(s.name).includes(q) || String(s.id).includes(q) || normalizeArabic(s.specialty).includes(q))
+  );
+  hrStaffTbody.innerHTML = rows.map(s => `
+    <tr>
+      <td>${s.id}</td><td>${s.name}</td><td>${s.category||''}</td><td>${s.department||''}</td>
+      <td><span class="badge badge-blue">${s.specialty||''}</span></td><td>${s.phone||''}</td>
+      <td>${s.lockedDeviceId ? `<button class="btn btn-warning btn-sm" onclick="unlockDevice('${s.id}')">🔒 فك</button>` : '<span class="badge badge-amber">غير مقفل</span>'}</td>
+      <td><button class="btn btn-primary btn-sm" onclick="openEditStaff('${s.id}')">✏️</button> <button class="btn btn-danger btn-sm" onclick="deleteStaff('${s.id}')">🗑️</button></td>
+    </tr>`).join('');
+}
+function openAddStaffModal() {
+  openModal(`<h3>➕ إضافة موظف</h3><div class="grid-2"><input id="mId" placeholder="الرقم" /><input id="mName" placeholder="الاسم" /><input id="mSpec" placeholder="الاختصاص" /><input id="mDept" placeholder="القسم" value="الطوارئ" /><select id="mPay"><option value="hourly">بالساعة</option><option value="fixed">ثابت</option></select><input id="mVal" type="number" placeholder="السعر/الراتب" value="15000" /></div><button class="btn btn-primary" onclick="saveNewStaff()">حفظ</button>`);
+}
+async function saveNewStaff() {
+  const id = mId.value.trim(), name = mName.value.trim(); if (!id || !name) return;
+  const payType = mPay.value, val = Number(mVal.value||0);
+  const cl = classifyMedicalRole(mSpec.value + ' ' + mDept.value, name);
+  state.staff.push({ id, name, category: cl.category, department: mDept.value.trim(), specialty: mSpec.value.trim()||'عام', phone:'', license:'', payType, hourlyRate: payType==='hourly'?val:0, fixedSalary: payType==='fixed'?val:0, bonus:0, manualHoursAdj:0, onboarded:false, lockedDeviceId:'' });
+  closeModal(); renderHrAll();
+  await saveAdminState('✅ تمت إضافة الموظف');
+}
+function openEditStaff(id) {
+  const s = state.staff.find(x => String(x.id) === String(id));
+  openModal(`<h3>✏️ تعديل ${s.name}</h3><label>الاسم</label><input id="eName" value="${s.name}" /><label>الفئة</label><input id="eCat" value="${s.category||''}" /><label>الاختصاص</label><input id="eSpec" value="${s.specialty||''}" /><label>القسم</label><input id="eDept" value="${s.department||''}" /><button class="btn btn-primary" onclick="saveEditStaff('${s.id}')">حفظ</button>`);
+}
+async function saveEditStaff(id) {
+  const s = state.staff.find(x => String(x.id) === String(id));
+  s.name = eName.value.trim()||s.name; s.category = eCat.value.trim(); s.specialty = eSpec.value.trim(); s.department = eDept.value.trim();
+  closeModal(); renderHrAll();
+  await saveAdminState('✅ تم التعديل');
+}
+async function unlockDevice(id) { const s = state.staff.find(x => String(x.id) === String(id)); s.lockedDeviceId=''; s.onboarded=false; renderStaffTable(); await saveAdminState('🔓 تم فك القفل'); }
+async function deleteStaff(id) { if (!confirm('حذف الموظف؟')) return; state.staff = state.staff.filter(s => String(s.id) !== String(id)); renderHrAll(); await saveAdminState('🗑️ تم الحذف'); }
+async function deleteAllStaff() { if (!confirm('حذف جميع الموظفين؟')) return; state.staff = []; renderHrAll(); await saveAdminState('🗑️ تم حذف الكادر'); }
+
+function renderPayrollTable() {
+  hrPayrollTbody.innerHTML = state.staff.map(s => {
+    const hrs = calcEmployeeHours(s.id), isFixed = s.payType === 'fixed';
+    const net = (isFixed ? Number(s.fixedSalary||0) : Math.round(hrs*Number(s.hourlyRate||0))) + Number(s.bonus||0);
+    return `<tr><td>${s.id}</td><td>${s.name}</td><td>${s.specialty||''}</td><td>${isFixed?'ثابت':'بالساعة'}</td><td>${isFixed?s.fixedSalary:s.hourlyRate}</td><td>${hrs.toFixed(2)}</td><td>${s.bonus||0}</td><td><strong>${net.toLocaleString()}</strong></td><td><button class="btn btn-warning btn-sm" onclick="openPayModal('${s.id}')">💰</button></td></tr>`;
+  }).join('');
+}
+function openPayModal(id) {
+  const s = state.staff.find(x => String(x.id) === String(id));
+  openModal(`<h3>💰 راتب ${s.name}</h3><select id="pT"><option value="hourly" ${s.payType!=='fixed'?'selected':''}>بالساعة</option><option value="fixed" ${s.payType==='fixed'?'selected':''}>ثابت</option></select><label>سعر الساعة</label><input type="number" id="pH" value="${s.hourlyRate||0}" /><label>راتب ثابت</label><input type="number" id="pF" value="${s.fixedSalary||0}" /><label>مكافأة/خصم</label><input type="number" id="pB" value="${s.bonus||0}" /><button class="btn btn-primary" onclick="savePay('${s.id}')">حفظ</button>`);
+}
+async function savePay(id) { const s = state.staff.find(x => String(x.id) === String(id)); s.payType=pT.value; s.hourlyRate=+pH.value||0; s.fixedSalary=+pF.value||0; s.bonus=+pB.value||0; closeModal(); renderPayrollTable(); await saveAdminState('✅ تم تحديث الراتب'); }
+function openBulkRateModal() { openModal(`<h3>⚙️ سعر ساعة لفئة</h3><input id="bCat" value="تمريض" /><input type="number" id="bVal" value="15000" /><button class="btn btn-primary" onclick="applyBulk()">تطبيق</button>`); }
+async function applyBulk() { state.staff.forEach(s => { if (normalizeArabic(s.category)===normalizeArabic(bCat.value)) { s.payType='hourly'; s.hourlyRate=+bVal.value||0; } }); closeModal(); renderPayrollTable(); await saveAdminState('✅ تم التطبيق'); }
+
+function exportXlsxFile(filename, sheetName, rows) {
+  if (typeof XLSX !== 'undefined') {
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    XLSX.writeFile(wb, filename);
+    return;
+  }
+  const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'})); a.download = filename.replace('.xlsx', '.csv'); a.click();
+}
+function exportStaffExcel() { exportXlsxFile('Jolan_HR_Staff.xlsx', 'الكادر', [['الرقم', 'الاسم', 'الفئة', 'القسم', 'الاختصاص', 'الجوال', 'نظام الراتب'], ...state.staff.map(s => [s.id, s.name, s.category, s.department, s.specialty, s.phone, s.payType==='fixed'?'ثابت':'بالساعة'])]); }
+function exportHoursExcel() { exportXlsxFile('Jolan_HR_Hours.xlsx', 'الساعات', [['الرقم', 'الاسم', 'الفئة', 'الاختصاص', 'الساعات المعتمدة'], ...state.staff.map(s => [s.id, s.name, s.category, s.specialty, Number(calcEmployeeHours(s.id).toFixed(2))])]); }
+function exportPayrollExcel() { exportXlsxFile('Jolan_HR_Payroll.xlsx', 'الرواتب', [['الرقم', 'الاسم', 'الاختصاص', 'الساعات', 'الصافي'], ...state.staff.map(s => { const h=calcEmployeeHours(s.id); return [s.id, s.name, s.specialty, Number(h.toFixed(2)), (s.payType==='fixed'?+s.fixedSalary:Math.round(h*+s.hourlyRate))+(+s.bonus||0)]; })]); }
+
+function exportBackupJson() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+  a.download = 'Jolan_HR_Backup_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+}
+async function importBackupJson(ev) {
+  const data = JSON.parse(await ev.target.files[0].text());
+  if (data && Array.isArray(data.staff)) {
+    state = Object.assign({}, DEFAULT_STATE, data);
+    renderHrAll(); await saveAdminState('✅ تمت استعادة النسخة الاحتياطية');
+  }
+}
+
+function loadSettingsForm() {
+  setHospitalName.value = state.hospitalName||'';
+  setAdminPass.value = state.adminPass||'qq2026';
+  setCloudUrl.value = state.cloudSyncUrl || BUILTIN_CLOUD_URL;
+}
+async function saveHospitalSettings() {
+  state.hospitalName = setHospitalName.value.trim()||'مشفى نجيب التخصصي';
+  state.adminPass = setAdminPass.value.trim()||'qq2026';
+  state.cloudSyncUrl = setCloudUrl.value.trim() || BUILTIN_CLOUD_URL;
+  hospitalSubLogin.textContent = 'بوابة كشف الساعات والطلبات - ' + state.hospitalName;
+  await saveAdminState('✅ تم حفظ الإعدادات');
+}
+
+function openModal(html) { modalContent.innerHTML = html; modalBackdrop.classList.remove('hidden'); }
+function closeModal() { modalBackdrop.classList.add('hidden'); }
+function refreshScreens() { if (!hrView.classList.contains('hidden')) renderHrAll(); if (!staffView.classList.contains('hidden') && currentStaffId) renderStaffPortal(); }
+
+hospitalSubLogin.textContent = 'بوابة كشف الساعات والطلبات - ' + state.hospitalName;
+syncFromCloud(false);
+</script>
+</body>
+</html>
